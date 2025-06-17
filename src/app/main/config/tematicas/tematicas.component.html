@@ -1,0 +1,218 @@
+<div class="content-wrapper container-xxl p-0">
+  <div class="content-body">
+    <!-- content-header component -->
+    <app-content-header [contentHeader]="contentHeader"></app-content-header>
+
+    <section #listado>
+      <div class="row">
+        <div class="col-12">
+          <div class="card">
+            <div class="card-body">
+              <h4 class="card-title">Filtro de búsqueda</h4>
+              <form class="form">
+                <div class="row">
+                  <div class="col-md-4 col-12">
+                    <div class="form-group">
+                        <label>Estado del registro</label>
+                        <select class="form-control" name="ddlStatus" [(ngModel)]="tematicasFilter.isActive">
+                          <option value="" selected>{{lblComboTodos}}</option>
+                          <option value="true">Activo</option>
+                          <option value="false">Inactivo</option>
+                        </select>
+                    </div>
+                  </div>
+                  <div class="col-md-6 col-12">
+                    <div class="form-group">
+                      <label>Nombre</label>
+                      <input type="text" name="txtName" [(ngModel)]="tematicasFilter.name" class="form-control" />
+                    </div>
+                  </div>
+                  <div class="col-md-2 col-12 align-self-end">
+                    <div class="form-group text-right">
+                      <button type="button" (click)="filterList()" rippleEffect class="btn btn-outline-primary">Buscar</button>
+                    </div>
+                  </div>
+                </div>
+              </form>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-body d-flex align-items-center justify-content-between">
+              <h4 class="card-title mb-0">Temáticas</h4>
+              <div>
+                <button type="button" (click)="openModalRegister(0, modalRegister)" rippleEffect class="btn btn-primary">Nuevo</button>
+              
+              </div>
+            </div>
+            <ngx-datatable 
+            [rows]="tematicasList" 
+            class="bootstrap core-bootstrap" 
+            [columnMode]="'force'" 
+            [headerHeight]="40" 
+            [footerHeight]="50"
+            rowHeight="auto"
+            [limit]="basicSelectedOption"
+            [scrollbarH]="true"  
+            [externalPaging]="true"
+            [count]="totalElements"
+            [offset]="offsetPagination-1"
+            [externalSorting]="true"
+            (sort)="onSort($event)"
+            [sorts]="[{prop: 'name', dir: 'asc'}]"
+            [messages]="{emptyMessage: 'No hay registros'}"
+            [loadingIndicator]="loadingIndicator"
+            >
+            <ngx-datatable-column name="#" prop="id" [width]="40" [minWidth]="40" [maxWidth]="40"  [sortable]="false">
+              <ng-template let-rowIndex="rowIndex"  ngx-datatable-cell-template>
+                <div>
+                  {{
+                    (rowIndex + 1) + (this.tematicasFilter.offset)
+                  }}
+                </div>
+              </ng-template>
+            </ngx-datatable-column>
+              <ngx-datatable-column name="Fecha de registro" prop="registerDateDetail" [width]="200" [minWidth]="200" [maxWidth]="200"></ngx-datatable-column>
+              <ngx-datatable-column name="Nombres" prop="name">
+                <ng-template let-name="value" ngx-datatable-cell-template  let-row="row">
+                  <a class="link-primary" (click)="openModalRegister(row.id, modalRegister)">{{name}}</a>
+                </ng-template>
+              </ngx-datatable-column>
+              <ngx-datatable-column name="Estado" prop="isActive" [width]="110" [minWidth]="110" [maxWidth]="110">
+                <ng-template let-status="value" ngx-datatable-cell-template let-row="row">
+                  <div
+                    class="badge badge-pill cursor-pointer"
+                    [ngClass]="status ? 'badge-light-success' : 'badge-light-danger'"
+                    (click)="changeStatus(row.id, !status)"
+                  >
+                    {{
+                      status ? 'Activo' : 'Inactivo'
+                    }}
+                  </div>
+                </ng-template>
+              </ngx-datatable-column>
+              <ngx-datatable-column name="Fecha de registro" prop="registerDateDetail" [width]="200" [minWidth]="200" [maxWidth]="200" ></ngx-datatable-column>
+              <ngx-datatable-column name="Creado por" prop="createdBy" [width]="200" [minWidth]="200" [maxWidth]="230"></ngx-datatable-column>
+              <ngx-datatable-footer>
+                <ng-template
+                  let-rowCount="rowCount"
+                  let-pageSize="pageSize"
+                  let-selectedCount="selectedCount"
+                  let-curPage="curPage"
+                  let-offset="offset"
+                  let-isVisible="isVisible"
+                  ngx-datatable-footer-template
+                >
+                  <div class="d-flex align-items-center px-2">
+                    Mostrando {{1 + (this.tematicasFilter.offset) }} - {{ rowCount < (pageSize + this.tematicasFilter.offset) ? rowCount : pageSize + this.tematicasFilter.offset }} de {{rowCount}} registros
+                    <select class="form-control mx-50" [(ngModel)]="basicSelectedOption"  (change)="handlePageChange(null, basicSelectedOption)" >
+                      <option value="10">10</option>
+                      <option value="50">50</option>
+                      <option value="100">100</option>
+                    </select>
+                    registros por página
+                  </div>
+                  <datatable-pager
+                    [pagerLeftArrowIcon]="'datatable-icon-left'"
+                    [pagerRightArrowIcon]="'datatable-icon-right'"
+                    [pagerPreviousIcon]="'datatable-icon-prev'"
+                    [pagerNextIcon]="'datatable-icon-skip'"
+                    [page]="curPage"
+                    [size]="pageSize"
+                    [count]="rowCount"
+                    [hidden]="!((rowCount / pageSize) > 1)"
+                    (change)="handlePageChange($event, basicSelectedOption)">
+                  </datatable-pager>
+                </ng-template>
+              </ngx-datatable-footer>
+            </ngx-datatable>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<!-- Modal -->
+<ng-template #modalRegister let-modal>
+  <div class="modal-header">
+    <h5 class="modal-title" id="modalRegistro">
+      {{ themeForm.value.id  == 0 ? 'Registrar' : 'Editar'  }}
+    </h5>
+    <button type="button" class="close" (click)="cleanForm()" aria-label="Close">
+      <span aria-hidden="true">&times;</span>
+    </button>
+  </div>
+  <div class="modal-body" tabindex="0" ngbAutofocus>
+    <form class="form form-horizontal" name="themeForm" [formGroup]="themeForm">
+      <div class="row">
+        <div class="col-12">
+          <div class="form-group row">
+            <div class="col-sm-3 col-form-label">
+              <label>Nombre</label>
+            </div>
+            <div class="col-sm-9">
+              <input type="text" class="form-control" name="name"  formControlName="name" required
+                minlength="3" maxlength="120" [class.is-invalid]="themeForm.controls['name'].invalid && themeForm.controls['name'].touched" 
+              />
+              <div *ngIf="themeForm.controls['name'].invalid && themeForm.controls['name'].touched" class="alert"> 
+                <div *ngIf="themeForm.controls['name'].errors?.['required']">
+                  Debes ingresar el Nombre de la Temática.
+                </div>
+                <div *ngIf="themeForm.controls['name'].errors?.['minlength']">
+                  Debes ingresar mínimo 3 caracteres.
+                </div>
+                <div *ngIf="themeForm.controls['name'].errors?.['maxlength']">
+                  Debes ingresar máximo 120 caracteres.
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-12">
+          <div class="form-group row">
+            <div class="col-sm-3 col-form-label">
+              <label>Descripción</label>
+            </div>
+            <div class="col-sm-9">
+              <textarea class="form-control" rows="3" name="description"  formControlName="description" required
+                minlength="3" maxlength="500" [class.is-invalid]="themeForm.controls['description'].invalid && themeForm.controls['description'].touched" >
+              </textarea>
+              <div *ngIf="themeForm.controls['description'].invalid && themeForm.controls['description'].touched" class="alert"> 
+                <div *ngIf="themeForm.controls['description'].errors?.['required']">
+                  Debes ingresar la Descripción de la Temática.
+                </div>
+                <div *ngIf="themeForm.controls['description'].errors?.['minlength']">
+                  Debes ingresar mínimo 3 caracteres.
+                </div>
+                <div *ngIf="themeForm.controls['description'].errors?.['maxlength']">
+                  Debes ingresar máximo 120 caracteres.
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-12">
+          <div class="form-group row">
+            <div class="col-sm-3 col-form-label">
+              <label>Estado</label>
+            </div>
+            <div class="col-sm-9">
+              <div class="custom-control custom-control-primary custom-switch">
+                <input type="checkbox" checked class="custom-control-input" id="cbCheckEstado" name="isActive" formControlName="isActive" />
+                <label class="custom-control-label" for="cbCheckEstado"></label>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </form>
+  </div>
+  <div class="modal-footer">
+    <button type="button"  [disabled]="loading" class="btn btn-primary" (click)="saveTheme()"  rippleEffect>
+      <span *ngIf="loading" class="spinner-border spinner-border-sm mr-1"></span>
+      {{ themeForm.value.id  == 0 ? 'Registrar' : 'Modificar'  }}
+    </button>
+  </div>
+</ng-template>
+<!-- / Modal -->
+  

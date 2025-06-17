@@ -1,0 +1,229 @@
+/*================================================================================
+	Item Name: Vuexy - Vuejs, HTML & Laravel Admin Dashboard Template
+	Author: PIXINVENT
+	Author URL: http://www.themeforest.net/user/pixinvent
+================================================================================
+
+NOTE:
+------
+PLACE HERE YOUR OWN SCSS CODES AND IF NEEDED, OVERRIDE THE STYLES FROM THE OTHER STYLESHEETS.
+WE WILL RELEASE FUTURE UPDATES SO IN ORDER TO NOT OVERWRITE YOUR STYLES IT'S BETTER LIKE THIS.  */
+
+
+.ng-valid[required], .ng-valid.required  {
+    border: 1px solid #42A948; /* green */
+  }
+  
+  .ng-invalid:not(form)  {
+   // border: 1px solid #ea5455; /* red */
+  }
+  
+  .alert div { 
+    color: #ea5455;
+    font-size: 11px;
+  }
+ 
+  #loading-bg {
+    width: 100%;
+    height: 100%;
+    background: #fff;
+    display: flex;
+    position: fixed;
+    z-index: 99999;
+    pointer-events: none;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+  }
+ 
+  .loading-logo {
+    /* position: absolute;
+    left: calc(50% - 86px);
+    top: 40%; */
+  }
+
+  .loading {
+    position: relative;
+    margin-top: 1rem;
+    width: 55px;
+    height: 55px;
+    border-radius: 50%;
+    -webkit-box-sizing: border-box;
+    box-sizing: border-box;
+    border: 3px solid transparent;
+  }
+
+  .loading .effect-1,
+  .loading .effect-2 {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    border: 3px solid transparent;
+    border-left: 3px solid #F49636;
+    border-radius: 50%;
+    -webkit-box-sizing: border-box;
+    box-sizing: border-box;
+  }
+
+  .loading .effect-1 {
+    animation: rotate 1s ease infinite;
+  }
+
+  .loading .effect-2 {
+    animation: rotateOpacity 1s ease infinite 0.1s;
+  }
+
+  .loading .effect-3 {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    border: 3px solid transparent;
+    border-left: 3px solid #F49636;
+    -webkit-animation: rotateOpacity 1s ease infinite 0.2s;
+    animation: rotateOpacity 1s ease infinite 0.2s;
+    border-radius: 50%;
+    -webkit-box-sizing: border-box;
+    box-sizing: border-box;
+  }
+
+  .loading .effects {
+    transition: all 0.3s ease;
+  }
+
+  @keyframes rotate {
+    0% {
+      -webkit-transform: rotate(0deg);
+      transform: rotate(0deg);
+    }
+
+    100% {
+      -webkit-transform: rotate(1turn);
+      transform: rotate(1turn);
+    }
+  }
+
+  @keyframes rotateOpacity {
+    0% {
+      -webkit-transform: rotate(0deg);
+      transform: rotate(0deg);
+      opacity: 0.1;
+    }
+
+    100% {
+      -webkit-transform: rotate(1turn);
+      transform: rotate(1turn);
+      opacity: 1;
+    }
+  }
+
+  .vertical-layout:not(.vertical-overlay-menu) {
+    .main-menu:not(.expanded) {
+      .nav-item.has-sub.open {
+        .menu-content {
+          display: none;
+        }
+      }
+    }
+  }
+  .nav-item {
+    &.disabled {
+      outline: none;
+    }
+  }
+  
+
+  .datatable-scroll {
+    width: auto !important;
+  }
+  
+  .ngx-datatable.bootstrap .datatable-body .progress-linear {
+    display: block;
+    position: relative;
+    width: 100%;
+    height: 5px;
+    padding: 0;
+    margin: 0;
+    position: absolute;
+  }
+  .ngx-datatable.bootstrap .datatable-body .progress-linear .container {
+    display: block;
+    position: relative;
+    overflow: hidden;
+    width: 100%;
+    height: 5px;
+    -webkit-transform: translate(0, 0) scale(1, 1);
+    transform: translate(0, 0) scale(1, 1);
+    background-color: #aad1f9;
+  }
+  .ngx-datatable.bootstrap .datatable-body .progress-linear .container .bar {
+    transition: all .2s linear;
+    -webkit-animation: query 0.8s infinite cubic-bezier(0.39, 0.575, 0.565, 1);
+    animation: query 0.8s infinite cubic-bezier(0.39, 0.575, 0.565, 1);
+    transition: -webkit-transform .2s linear;
+    transition: transform .2s linear;
+    background-color: #106cc8;
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 100%;
+    height: 5px;
+  }
+  .datatable-footer-inner select.form-control {
+    width: 70px;
+  }
+  .ngx-datatable.fixed-header .datatable-header .datatable-header-inner .datatable-header-cell {
+    background: #f3f2f7;
+  }
+  .ngx-datatable .datatable-body .datatable-body-row>div {
+    background: #fff;
+  }
+  .ngx-datatable .datatable-body-cell-label a {
+    color: $primary
+  }
+  
+  /**
+   * Progress bar animations
+   */
+   @keyframes query {
+    0% {
+      opacity: 1;
+      transform: translateX(35%) scale(0.3, 1);
+    }
+    100% {
+      opacity: 0;
+      transform: translateX(-50%) scale(0, 1);
+    }
+  }
+  
+  ::ng-deep {
+    .progress-linear {
+      position: relative !important;
+  
+      .container {
+        max-width: 100% !important;
+      }
+    }
+  }
+
+.link-primary {
+  font-size: 13px; 
+  color: #165AD5 !important; 
+  text-decoration: underline !important;
+}
+
+textarea {
+  resize: none;
+}
+.linesLabel {
+  line-height: 1;
+  margin-top: -5px;
+}
+
+.cursor-pointer{
+  cursor: pointer;
+}
+
+.gap-custom-1rem{
+  gap: 1rem;
+}

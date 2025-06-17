@@ -1,0 +1,140 @@
+<div class="content-wrapper container-xxl p-0">
+  <div class="content-body">
+    <!-- content-header component -->
+    <app-content-header [contentHeader]="contentHeader"></app-content-header>
+
+    <section #listado>
+      <div class="row">
+        <div class="col-12">
+          <div class="card">
+            <div class="card-body">
+              <h4 class="card-title">Filtro de búsqueda</h4>
+              <form class="form">
+                <div class="row">
+                  <div class="col-md-4 col-12">
+                    <div class="form-group">
+                        <label>Tipo de evento</label>
+                        <select class="form-control">
+                          <option value="0" selected>{{lblComboTodos}}</option>
+                        </select>
+                    </div>
+                  </div>
+                  <div class="col-md-4 col-12">
+                    <div class="form-group">
+                      <label>Tipo de elemento</label>
+                      <input
+                        type="text"
+                        class="form-control"
+                      />
+                    </div>
+                  </div>
+                  <div class="col-md-4 col-12">
+                    <div class="form-group">
+                        <label>Fecha de evento</label>
+                        <div class="d-flex gap-custom-1rem" >
+                          <input type="date" class="form-control"  name="txtStartDateFilter" [(ngModel)]="auditFilter.start"/>
+                          <input type="date" class="form-control"  name="txtStartDateFilter" [(ngModel)]="auditFilter.end"/>
+                        </div>
+                    </div>
+                  </div>
+                  <div class="col-12 align-self-end">
+                    <div class="form-group text-right">
+                      <button type="button"  (click)="filterList()"  rippleEffect class="btn btn-outline-primary">Buscar</button>
+                    </div>
+                  </div>
+                </div>
+              </form>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-body d-flex align-items-center justify-content-between">
+              <h4 class="card-title mb-0">Registro de auditoría</h4>
+              <div>
+                <button type="button" rippleEffect class="btn btn-success ml-1" (click)="export()" >Exportar</button>
+              </div>
+            </div>
+            <ngx-datatable 
+              [rows]="auditList" 
+              class="bootstrap core-bootstrap" 
+              [columnMode]="'force'" 
+              [headerHeight]="40" 
+              [footerHeight]="50"
+              rowHeight="auto"
+              [limit]="basicSelectedOption"
+              [scrollbarH]="true"  
+              [externalPaging]="true"
+              [count]="totalElements"
+              [offset]="offsetPagination-1"
+              [externalSorting]="true"
+              (sort)="onSort($event)"
+              [sorts]="[{prop: 'name', dir: 'asc'}]"
+              [messages]="{emptyMessage: 'No hay registros'}"
+              [loadingIndicator]="loadingIndicator"
+            >
+              <ngx-datatable-column name="#" prop="id" [width]="40" [minWidth]="40" [maxWidth]="40"  [sortable]="false">
+                <ng-template let-rowIndex="rowIndex"  ngx-datatable-cell-template>
+                  <div>
+                    {{
+                      (rowIndex + 1) + (this.auditFilter.offset)
+                    }}
+                  </div>
+                </ng-template>
+              </ngx-datatable-column>
+              <ngx-datatable-column name="Fecha de registro" prop="changeDateDetail" [width]="200" [minWidth]="200" [maxWidth]="200" ></ngx-datatable-column>
+              <ngx-datatable-column name="Evento" prop="operation" [width]="120" [minWidth]="120" [maxWidth]="120" ></ngx-datatable-column>
+              <ngx-datatable-column name="Tabla" prop="tableName" [width]="140" [minWidth]="200" [maxWidth]="200" ></ngx-datatable-column>
+              <ngx-datatable-column name="Columna" prop="fieldName" [width]="180" [minWidth]="180" [maxWidth]="180" ></ngx-datatable-column>
+              <ngx-datatable-column name="Valor anterior"  [width]="310" [minWidth]="310" [maxWidth]="310" [ngClass]="{'custom-class': true}">
+                <ng-template ngx-datatable-cell-template let-row="row">
+                  <div [ngClass]="{'wrap-text-class': true}">
+                    {{ row.oldValue }}
+                  </div>
+                </ng-template>
+              </ngx-datatable-column>
+              <ngx-datatable-column name="Valor Actual"  [width]="310" [minWidth]="310" [maxWidth]="310" >
+                <ng-template ngx-datatable-cell-template let-row="row">
+                  <div [ngClass]="{'wrap-text-class': true}">
+                    {{ row.newValue }}
+                  </div>
+                </ng-template>
+              </ngx-datatable-column>
+              <ngx-datatable-footer>
+                <ng-template
+                  let-rowCount="rowCount"
+                  let-pageSize="pageSize"
+                  let-selectedCount="selectedCount"
+                  let-curPage="curPage"
+                  let-offset="offset"
+                  let-isVisible="isVisible"
+                  ngx-datatable-footer-template
+                >
+                  <div class="d-flex align-items-center px-2">
+                    Mostrando {{1 + (this.auditFilter.offset) }} - {{ rowCount < (pageSize + this.auditFilter.offset) ? rowCount : pageSize + this.auditFilter.offset }} de {{rowCount}} registros
+                    <select class="form-control mx-50" [(ngModel)]="basicSelectedOption"  (change)="handlePageChange(null, basicSelectedOption)" >
+                      <option value="10">10</option>
+                      <option value="50">50</option>
+                      <option value="100">100</option>
+                    </select>
+                    registros por página
+                  </div>
+                  <datatable-pager
+                    [pagerLeftArrowIcon]="'datatable-icon-left'"
+                    [pagerRightArrowIcon]="'datatable-icon-right'"
+                    [pagerPreviousIcon]="'datatable-icon-prev'"
+                    [pagerNextIcon]="'datatable-icon-skip'"
+                    [page]="curPage"
+                    [size]="pageSize"
+                    [count]="rowCount"
+                    [hidden]="!((rowCount / pageSize) > 1)"
+                    (change)="handlePageChange($event, basicSelectedOption)">
+                  </datatable-pager>
+                </ng-template>
+              </ngx-datatable-footer>
+            </ngx-datatable>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+  

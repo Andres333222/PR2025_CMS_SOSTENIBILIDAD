@@ -1,0 +1,544 @@
+<div class="content-wrapper container-xxl p-0">
+  <div class="content-body">
+    <!-- content-header component -->
+    <app-content-header [contentHeader]="contentHeader"></app-content-header>
+
+    <section #listado>
+      <div class="row">
+        <div class="col-12">
+          <div class="card"> 
+            <div class="card-body">
+              <h4 class="card-title">Filtro de búsqueda</h4>
+              <form class="form">
+                <div class="row">
+                  <div class="col-md-4 col-12">
+                    <div class="form-group">
+                        <label>Estado del registro</label>
+                        <select class="form-control" name="ddlStatus" [(ngModel)]="documentsFilter.isActive">
+                          <option value="" selected>{{lblComboTodos}}</option>
+                          <option value="true">Activo</option>
+                          <option value="false">Inactivo</option>
+                        </select>
+                    </div>
+                  </div>
+                  <div class="col-md-4 col-12">
+                    <div class="form-group">
+                      <label>Temática</label>
+                      <input
+                        type="text"
+                        class="form-control"
+                        name="ddlThemeFilter" class="form-control" [(ngModel)]="documentsFilter.theme"
+                      />
+                    </div>
+                  </div>
+                  <div class="col-md-4 col-12">
+                    <div class="form-group">
+                        <label>Tipo de documento</label>
+                        <select class="form-control" name="ddlDocumentTypeFilter" [(ngModel)]="documentsFilter.documentType">
+                          <option value="" selected>{{lblComboTodos}}</option>
+                          <option *ngFor="let item of documentsTypeList" [value]="item.id" >
+                            {{item.name }}
+                          </option>
+                        </select>
+                    </div>
+                  </div>
+                  <div class="col-md-4 col-12">
+                    <div class="form-group">
+                      <label>Nombre</label>
+                      <input type="text" class="form-control" name="txtNameFilter" class="form-control" [(ngModel)]="documentsFilter.name"/>
+                    </div>
+                  </div>
+                  <div class="col-md-4 col-12">
+                    <div class="form-group">
+                        <label>Fecha de registro</label>
+                        <div class="d-flex gap-custom-1rem" >
+                          <input type="date" class="form-control" name="txtStartDateFilter" class="form-control" [(ngModel)]="documentsFilter.start"/>
+                          <input type="date" class="form-control" name="txtEndDateFilter" class="form-control" [(ngModel)]="documentsFilter.end"/>
+                        </div>
+                    </div>
+                  </div>
+                  <div class="col-md-4 col-12 align-self-end">
+                    <div class="form-group text-right">
+                      <button type="button" (click)="filterList()" rippleEffect class="btn btn-outline-primary">Buscar</button>
+                    </div>
+                  </div>
+                </div>
+              </form>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-body d-flex align-items-center justify-content-between">
+              <h4 class="card-title mb-0">Publicaciones</h4>
+              <div>
+                <button type="button" (click)="openModalRegister(0, modalRegister)" rippleEffect class="btn btn-primary">Nuevo</button>
+                <button type="button" rippleEffect class="btn btn-success ml-1" (click)="export()">Exportar</button>
+              </div>
+            </div>
+            <ngx-datatable 
+              [rows]="documentsList" 
+              class="bootstrap core-bootstrap" 
+              [columnMode]="'force'" 
+              [headerHeight]="40"
+              [footerHeight]="50"
+              rowHeight="auto"
+              [limit]="basicSelectedOption"
+              [scrollbarH]="true"  
+              [externalPaging]="true"
+              [count]="totalElements"
+              [offset]="offsetPagination-1"
+              [externalSorting]="true"
+              (sort)="onSort($event)"
+              [sorts]="[{prop: 'name', dir: 'asc'}]"
+              [messages]="{emptyMessage: 'No hay registros'}"
+              [loadingIndicator]="loadingIndicator"
+            >
+              <ngx-datatable-column name="#" prop="id" [width]="40" [minWidth]="40" [maxWidth]="40"  [sortable]="false">
+                <ng-template let-rowIndex="rowIndex"  ngx-datatable-cell-template>
+                  <div>
+                    {{
+                      (rowIndex + 1) +  (this.documentsFilter.offset) 
+                    }}
+                  </div>
+                </ng-template>
+              </ngx-datatable-column>
+              <ngx-datatable-column name="Fecha de registro" prop="registerDateDetail" [width]="200" [minWidth]="200" [maxWidth]="200" ></ngx-datatable-column>
+              <ngx-datatable-column name="Nombres" prop="name"  >
+                <ng-template let-name="value" ngx-datatable-cell-template  let-row="row">
+                  <a class="link-primary" (click)="openModalRegister(row.id, modalRegister)">{{name}}</a>
+                </ng-template>
+              </ngx-datatable-column>
+              <ngx-datatable-column name="Tipo Doc" prop="documentType" [width]="140" [minWidth]="140" [maxWidth]="140" ></ngx-datatable-column>
+              <ngx-datatable-column name="Categoría" prop="category"  [width]="180" [minWidth]="180" [maxWidth]="180" ></ngx-datatable-column>
+              <ngx-datatable-column name="Estado" prop="status" [width]="90" [minWidth]="90" [maxWidth]="90">
+                <ng-template let-status="value" ngx-datatable-cell-template let-row="row">
+                  <div
+                    class="badge badge-pill cursor-pointer"
+                    [ngClass]="status ? 'badge-light-success' : 'badge-light-danger'"
+                    (click)="changeStatus(row.id, !status)"
+                  >
+                    {{
+                      status ? 'Activo' : 'Inactivo'
+                    }}
+                  </div>
+                </ng-template>
+              </ngx-datatable-column>
+              <ngx-datatable-column name="Creado por" prop="createdBy" [width]="200" [minWidth]="200" [maxWidth]="230"></ngx-datatable-column>
+              <!-- <ngx-datatable-column name="Configurar" [width]="120" [sortable]="false">
+                <ng-template ngx-datatable-cell-template>
+                  <a href="javascript:void(0)" ngbDropdownItem class="d-flex align-items-center"
+                    ><i data-feather="settings" class="mr-50"></i>
+                  </a>
+                </ng-template>
+              </ngx-datatable-column> -->
+              <ngx-datatable-footer>
+                <ng-template
+                  let-rowCount="rowCount"
+                  let-pageSize="pageSize"
+                  let-selectedCount="selectedCount"
+                  let-curPage="curPage"
+                  let-offset="offset"
+                  let-isVisible="isVisible"
+                  ngx-datatable-footer-template
+                >
+                  <div class="d-flex align-items-center px-2">
+                      Mostrando {{1 + (this.documentsFilter.offset) }} - {{ rowCount < (pageSize + this.documentsFilter.offset) ? rowCount : pageSize + this.documentsFilter.offset }} de {{rowCount}} registros
+                      <select class="form-control mx-50" [(ngModel)]="basicSelectedOption"  (change)="handlePageChange(null, basicSelectedOption)" >
+                        <option value="10">10</option>
+                        <option value="50">50</option>
+                        <option value="100">100</option>
+                      </select>
+                      registros por página
+                  </div>
+                  <datatable-pager
+                    [pagerLeftArrowIcon]="'datatable-icon-left'"
+                    [pagerRightArrowIcon]="'datatable-icon-right'"
+                    [pagerPreviousIcon]="'datatable-icon-prev'"
+                    [pagerNextIcon]="'datatable-icon-skip'"
+                    [page]="curPage"
+                    [size]="pageSize"
+                    [count]="rowCount"
+                    [hidden]="!((rowCount / pageSize) > 1)"
+                    (change)="handlePageChange($event, basicSelectedOption)">
+                  </datatable-pager>
+                </ng-template>
+              </ngx-datatable-footer>
+            </ngx-datatable>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<!-- Modal -->
+<ng-template #modalRegister let-modal>
+  <div class="modal-header">
+    <h5 class="modal-title" id="modalRegistro">
+      {{ documentForm.value.id  == 0 ? 'Registrar' : 'Editar'  }}
+    </h5>
+    <button type="button" class="close" (click)="cleanForm()" aria-label="Close">
+      <span aria-hidden="true">&times;</span>
+    </button>
+  </div>
+  <div class="modal-body" tabindex="0" ngbAutofocus>
+    <form class="form form-horizontal"  name="documentForm" [formGroup]="documentForm">
+      <div class="row">
+        <div class="col-md-6">
+          <div class="form-group row">
+            <div class="col-sm-3 col-form-label">
+              <label>Tipo de documento</label>
+            </div>
+            <div class="col-sm-9">
+              <select class="form-control" #documentType name="documentType" formControlName="documentType" required  
+                [class.is-invalid]="documentForm.controls['documentType'].invalid && documentForm.controls['documentType'].touched"  
+              >
+                <option value="" selected>{{lblComboSeleccione}}</option>
+                <option *ngFor="let item of documentsTypeList" [value]="item.id" >
+                  {{item.name}}
+                </option>
+              </select>
+              <div *ngIf="documentForm.controls['documentType'].invalid && documentForm.controls['documentType'].touched" class="alert">
+                <div *ngIf="documentForm.controls['documentType'].errors?.['required']">
+                  Debes seleccionar un Tipo de Documento.
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="form-group row">
+            <div class="col-sm-3 col-form-label">
+              <label>Categoría asignada</label>
+            </div>
+            <div class="col-sm-9">
+              <select class="form-control" #themeId name="themeId" formControlName="themeId" required  
+                [class.is-invalid]="documentForm.controls['themeId'].invalid && documentForm.controls['themeId'].touched"  
+              >
+                <option value="" selected>{{lblComboSeleccione}}</option>
+                <option *ngFor="let item of themesList" [value]="item.id" >
+                  {{item.name}}
+                </option>
+              </select>
+              <div *ngIf="documentForm.controls['themeId'].invalid && documentForm.controls['themeId'].touched" class="alert">
+                <div *ngIf="documentForm.controls['themeId'].errors?.['required']">
+                  Debes seleccionar una Categoría.
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="form-group row">
+            <div class="col-sm-3 col-form-label">
+              <label>Nombre de la publicación</label>
+            </div>
+            <div class="col-sm-9">
+              <input type="text" class="form-control" name="name"  formControlName="name" required
+                minlength="2" maxlength="200" [class.is-invalid]="documentForm.controls['name'].invalid && documentForm.controls['name'].touched"  
+              />
+              <div *ngIf="documentForm.controls['name'].invalid && documentForm.controls['name'].touched" class="alert"> 
+                <div *ngIf="documentForm.controls['name'].errors?.['required']">
+                  Debes ingresar el Nombre de la Publicación.
+                </div>
+                <div *ngIf="documentForm.controls['name'].errors?.['minlength']">
+                  Debes ingresar mínimo 2 caracteres.
+                </div>
+                <div *ngIf="documentForm.controls['name'].errors?.['maxlength']">
+                  Debes ingresar máximo 200 caracteres.
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="form-group row">
+            <div class="col-sm-3 col-form-label">
+              <label>Descripción</label>
+            </div>
+            <div class="col-sm-9">
+              <textarea class="form-control" rows="3" name="resume"  formControlName="resume" required
+                minlength="2" maxlength="1000" [class.is-invalid]="documentForm.controls['resume'].invalid && documentForm.controls['resume'].touched"  
+              >
+              </textarea>
+              <div *ngIf="documentForm.controls['resume'].invalid && documentForm.controls['resume'].touched" class="alert"> 
+                <div *ngIf="documentForm.controls['resume'].errors?.['required']">
+                  Debes ingresar la Descripción de la Publicación.
+                </div>
+                <div *ngIf="documentForm.controls['resume'].errors?.['minlength']">
+                  Debes ingresar mínimo 2 caracteres.
+                </div>
+                <div *ngIf="documentForm.controls['resume'].errors?.['maxlength']">
+                  Debes ingresar máximo 1000 caracteres.
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="form-group row hidden" >
+            <div class="col-sm-3 col-form-label">
+              <label>Abstract</label>
+            </div>
+            <div class="col-sm-9">
+              <textarea class="form-control" rows="3" name="abstract"  formControlName="abstract"  
+                minlength="2" maxlength="8000"  >
+              </textarea>
+            
+            </div>
+          </div>
+          <div class="form-group row">
+            <div class="col-sm-3 col-form-label">
+              <label>Tags</label>
+            </div>
+            <div class="col-sm-9">
+              <input type="text" class="form-control" name="tags"  formControlName="tags" required
+                minlength="2" maxlength="300" [class.is-invalid]="documentForm.controls['tags'].invalid && documentForm.controls['tags'].touched"  
+              />
+              <div *ngIf="documentForm.controls['tags'].invalid && documentForm.controls['tags'].touched" class="alert"> 
+                <div *ngIf="documentForm.controls['tags'].errors?.['required']">
+                  Debes ingresar los Tags.
+                </div>
+                <div *ngIf="documentForm.controls['tags'].errors?.['minlength']">
+                  Debes ingresar mínimo 2 caracteres.
+                </div>
+                <div *ngIf="documentForm.controls['tags'].errors?.['maxlength']">
+                  Debes ingresar máximo 300 caracteres.
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="form-group row">
+            <div class="col-sm-3 col-form-label">
+              <label>Fecha publicación</label>
+            </div>
+            <div class="col-sm-9">
+              <input type="date" class="form-control" name="releaseDate"  formControlName="releaseDate" required
+                minlength="2" maxlength="300" [class.is-invalid]="documentForm.controls['releaseDate'].invalid && documentForm.controls['releaseDate'].touched"  
+              />
+              <div *ngIf="documentForm.controls['releaseDate'].invalid && documentForm.controls['releaseDate'].touched" class="alert"> 
+                <div *ngIf="documentForm.controls['releaseDate'].errors?.['required']">
+                  Debes ingresar la Fecha de Publicación.
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="form-group row">
+            <div class="col-sm-3 col-form-label">
+              <label>Estado</label>
+            </div>
+            <div class="col-sm-9">
+              <div class="custom-control custom-control-primary custom-switch">
+                <input type="checkbox" checked class="custom-control-input"  id="cbCheckEstado" name="isActive" formControlName="isActive"  />
+                <label class="custom-control-label" for="cbCheckEstado"></label>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-6">
+          
+          <div class="form-group row">
+            <div class="col-sm-3 col-form-label">
+              <label>Autores</label>
+            </div>
+            <div class="col-sm-9">
+              <div formArrayName="authors" *ngFor="let author of formAuthorsArray.controls; let i = index"  class="mb-25 d-flex"  >
+                <input type="text" class="form-control" [formControlName]="i" id="author{{ i }}" placeholder="Autor {{ i+1 }}"
+                  minlength="3" maxlength="200"  [class.is-invalid]="author.invalid && author.touched " 
+                  [ngbTypeahead]="search" [resultFormatter]="formatterSearchAuthors"  [inputFormatter]="formatterSearchAuthors"  
+                />
+                
+                <button type="button" (click)="formRemoveAuthorInput(i)" class="btn btn-icon btn-icon rounded-circle btn-danger ml-1">
+                  <span [data-feather]="'trash'"></span>
+                </button>
+                <div class="clearfix"></div>
+                <div *ngIf="author.invalid && author.touched" class="alert"> 
+                  <div *ngIf="author.hasError('required')">
+                    Debes ingresar el Nombre del Autor.
+                  </div>
+                  <div *ngIf="author.errors?.['minlength']">
+                    Debes ingresar mínimo 2 caracteres.
+                  </div>
+                  <div *ngIf="author.errors?.['maxlength']">
+                    Debes ingresar máximo 200 caracteres.
+                  </div>
+                </div>
+              </div>
+              
+              <div class="text-right mt-1">
+                <button type="button" class="btn btn-icon btn-icon rounded-circle btn-success" (click)="formAddAuthorInput()" >
+                  <span [data-feather]="'plus'"></span></button
+                >
+              </div>
+              <div *ngIf="documentForm.controls.invalid" class="alert">
+                Debes ingresar por lo menos un Autor.
+                <div *ngIf="documentForm.controls['authors'].hasError('required')">
+                    Debes ingresar por lo menos un Autor.
+                </div>
+              </div>  
+            </div>
+          </div>
+          <div class="form-group row">
+            <div class="col-sm-3 col-form-label">
+              <label>Editorial</label>
+            </div>
+            <div class="col-sm-9">
+              <input type="text" class="form-control" name="editorialName"  formControlName="editorialName" required
+                minlength="2" maxlength="120" 
+                [class.is-invalid]="documentForm.controls['editorialName'].invalid && documentForm.controls['editorialName'].touched"  
+              />
+              <div *ngIf="documentForm.controls['editorialName'].invalid && documentForm.controls['editorialName'].touched" class="alert"> 
+                <div *ngIf="documentForm.controls['editorialName'].errors?.['required']">
+                  Debes ingresar la Editorial.
+                </div>
+                <div *ngIf="documentForm.controls['editorialName'].errors?.['minlength']">
+                  Debes ingresar mínimo 2 caracteres.
+                </div>
+                <div *ngIf="documentForm.controls['editorialName'].errors?.['maxlength']">
+                  Debes ingresar máximo 120 caracteres.
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="form-group row">
+            <div class="col-sm-3 col-form-label">
+              <label>País publicación</label>
+            </div>
+            <div class="col-sm-9">
+              <select class="form-control" #role name="countryId" formControlName="countryId">
+                <option value="" selected>{{lblComboSeleccione}}</option>
+                <option *ngFor="let item of countriesList" [value]="item.id" >
+                  {{item.name}}
+                </option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group row">
+            <div class="col-sm-3 col-form-label">
+              <label>Licencia</label>
+            </div>
+            <div class="col-sm-9">
+              <input type="text" class="form-control" name="license"  formControlName="license"  
+                minlength="2" maxlength="200" 
+                [class.is-invalid]="documentForm.controls['license'].invalid && documentForm.controls['license'].touched"  
+              />
+              <div *ngIf="documentForm.controls['license'].invalid && documentForm.controls['license'].touched" class="alert"> 
+                <div *ngIf="documentForm.controls['license'].errors?.['minlength']">
+                  Debes ingresar mínimo 2 caracteres.
+                </div>
+                <div *ngIf="documentForm.controls['license'].errors?.['maxlength']">
+                  Debes ingresar máximo 200 caracteres.
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="form-group row">
+            <div class="col-sm-3 col-form-label">
+              <label>Portada</label>
+            </div>
+            <div class="col-sm-9">
+              <div id="coverDiv_input" class="custom-file" *ngIf="fileCoverUrl == ''" >
+                <input type="file" class="custom-file-input" (change)="onFileCoverSelected($event)" id="fileCover"
+                    accept="image/*"
+                />
+                <label class="custom-file-label" for="fileCover">{{documentForm.controls.imageCover.value}}</label>
+              </div>
+              <div  id="coverDiv_file" *ngIf="fileCoverUrl != ''" >
+                <a class="link-primary" *ngIf="fileCoverUrl != ''" href="{{fileCoverUrl}}" target="_blank" class="" >
+                  {{documentForm.controls.imageCover.value}}
+                </a>
+                <button type="button" (click)="formRemoveCover()" class="btn btn-icon btn-icon rounded-circle btn-danger ml-1">
+                  <span [data-feather]="'trash'"></span>
+                </button>
+              </div>
+              
+            </div>
+          </div>
+          <div class="form-group row">
+            <div class="col-sm-3 col-form-label">
+              <label>Publicación</label>
+            </div>
+            <div class="col-sm-9">
+              <div id="documentDiv_input" class="custom-file" *ngIf="fileDocumentUrl == ''">
+                <input type="file" class="custom-file-input" (change)="onFileDocumentSelected($event)" id="fileDocument" 
+                    accept="application/msword, application/vnd.ms-excel, application/vnd.ms-powerpoint,
+                            text/plain, application/pdf, image/*, video/*"
+                />
+                <label class="custom-file-label" for="fileDocument">{{documentForm.controls.document.value}}</label>
+              </div>
+              <div id="documentDiv_file" *ngIf="fileDocumentUrl != ''" >
+                <span class="link-primary" class="" >{{documentForm.controls.document.value}}</span>
+                <button type="button" (click)="formRemoveDocument()" class="btn btn-icon btn-icon rounded-circle btn-danger ml-1">
+                  <span [data-feather]="'trash'"></span>
+                </button>
+              </div>
+              
+            </div>
+          </div>
+          <div class="form-group row">
+            <div class="col-sm-3 col-form-label">
+              <label>URL Youtube</label>
+            </div>
+            <div class="col-sm-9">
+              <input type="text" class="form-control" name="urlVideo"  formControlName="urlVideo"  
+                minlength="4" maxlength="500" 
+                [class.is-invalid]="documentForm.controls['urlVideo'].invalid && documentForm.controls['urlVideo'].touched"  
+              />
+              <div *ngIf="documentForm.controls['urlVideo'].invalid && documentForm.controls['urlVideo'].touched" class="alert"> 
+                <div *ngIf="documentForm.controls['urlVideo'].errors?.['minlength']">
+                  Debes ingresar mínimo 4 caracteres.
+                </div>
+                <div *ngIf="documentForm.controls['urlVideo'].errors?.['maxlength']">
+                  Debes ingresar máximo 500 caracteres.
+                </div>
+                <div *ngIf="documentForm.controls['urlVideo'].errors?.['pattern']">
+                  Debes ingresar una URL Válida
+              </div>
+              </div>
+            </div>
+          </div>
+          <div class="form-group row">
+            <div class="col-sm-3 col-form-label">
+              <label>Link Externo</label>
+            </div>
+            <div class="col-sm-9">
+              <input type="text" class="form-control" name="externalLink"  formControlName="externalLink"  
+                minlength="4" maxlength="200" 
+                [class.is-invalid]="documentForm.controls['externalLink'].invalid && documentForm.controls['externalLink'].touched"  
+              />
+              <div *ngIf="documentForm.controls['externalLink'].invalid && documentForm.controls['urlVideo'].touched" class="alert"> 
+                <div *ngIf="documentForm.controls['externalLink'].errors?.['minlengexternalLinkh']">
+                  Debes ingresar mínimo 4 caracteres.
+                </div>
+                <div *ngIf="documentForm.controls['externalLink'].errors?.['maxlength']">
+                  Debes ingresar máximo 200 caracteres.
+                </div>
+                <div *ngIf="documentForm.controls['externalLink'].errors?.['pattern']">
+                  Debes ingresar una URL Válida
+              </div>
+              </div>
+            </div>
+          </div>
+          <div class="form-group row">
+            <div class="col-sm-3 col-form-label">
+              <label>Información de contacto</label>
+            </div>
+            <div class="col-sm-9">
+              <input type="text" class="form-control" name="contactInfo"  formControlName="contactInfo"  
+                minlength="4" maxlength="200" 
+                [class.is-invalid]="documentForm.controls['contactInfo'].invalid && documentForm.controls['contactInfo'].touched"  
+              />
+              <div *ngIf="documentForm.controls['contactInfo'].invalid && documentForm.controls['contactInfo'].touched" class="alert"> 
+                <div *ngIf="documentForm.controls['contactInfo'].errors?.['minlengh']">
+                  Debes ingresar mínimo 4 caracteres.
+                </div>
+                <div *ngIf="documentForm.controls['contactInfo'].errors?.['maxlength']">
+                  Debes ingresar máximo 200 caracteres.
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </form>
+  </div>
+  <div class="modal-footer">
+    <button type="button"  [disabled]="loading" class="btn btn-primary" (click)="saveDocument()"  rippleEffect>
+      <span *ngIf="loading" class="spinner-border spinner-border-sm mr-1"></span>
+      {{ documentForm.value.id  == 0 ? 'Registrar' : 'Modificar'  }}
+    </button>
+  </div>
+</ng-template>
+<!-- / Modal -->
+  

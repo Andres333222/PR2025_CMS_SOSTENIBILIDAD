@@ -1,0 +1,310 @@
+<div class="content-wrapper container-xxl p-0">
+  <div class="content-body">
+    <!-- content-header component -->
+    <app-content-header [contentHeader]="contentHeader"></app-content-header>
+
+    <section #listado>
+      <div class="row">
+        <div class="col-12">
+          <div class="card">
+            <div class="card-body">
+              <h4 class="card-title">Filtro de búsqueda</h4>
+              <form class="form">
+                <div class="row">
+                  <div class="col-md-4 col-12">
+                    <div class="form-group">
+                        <label>Estado del registro</label>
+                        <select class="form-control" name="ddlUserStatus" [(ngModel)]="usuariosFilter.isActive">
+                          <option value="" selected>{{lblComboTodos}}</option>
+                          <option value="true">Activo</option>
+                          <option value="false">Inactivo</option>
+                        </select>
+                    </div>
+                  </div>
+                  <div class="col-md-4 col-12">
+                    <div class="form-group">
+                      <label>Correo electrónico</label>
+                      <input type="text" name="ddlEmail" class="form-control" [(ngModel)]="usuariosFilter.email"
+                      />
+                    </div>
+                  </div>
+                  <div class="col-md-4 col-12">
+                    <div class="form-group">
+                        <label>Estado de la solicitud</label>
+                        <select class="form-control" name="ddlStatus" [(ngModel)]="usuariosFilter.requestStatus">
+                          <option value="" selected>{{lblComboTodos}}</option>
+                          <option *ngFor="let userStatus of userStatusList" [value]="userStatus.id" >
+                            {{userStatus.name }}
+                          </option>
+                        </select>
+                    </div>
+                  </div>
+                  <div class="col-md-4 col-12">
+                    <div class="form-group">
+                      <label>Nombre</label>
+                      <input
+                        type="text" name="txtName" [(ngModel)]="usuariosFilter.name" class="form-control"
+                      />
+                    </div>
+                  </div>
+                  <div class="col-md-4 col-12">
+                    <div class="form-group">
+                        <label>Perfil</label>
+                        <select class="form-control" name="ddlPerfil" [(ngModel)]="usuariosFilter.role">
+                          <option value="" selected>{{lblComboTodos}}</option>
+                          <option *ngFor="let perfil of perfilesList" [value]="perfil.id" >
+                            {{perfil.name }}
+                          </option>
+                        </select>
+                    </div>
+                  </div>
+                  <div class="col-md-4 col-12 align-self-end">
+                    <div class="form-group text-right">
+                      <button type="button" (click)="filterList()"  rippleEffect class="btn btn-outline-primary">Buscar</button>
+                    </div>
+                  </div>
+                </div>
+              </form>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-body d-flex align-items-center justify-content-between">
+              <h4 class="card-title mb-0">Usuarios</h4>
+              <div>
+                <button type="button" (click)="openModalRegister(0,modalRegister)" rippleEffect class="btn btn-primary">Nuevo</button>
+              
+              </div>
+            </div>
+            <ngx-datatable #table
+              [rows]="usuarioList" 
+              class="bootstrap core-bootstrap" 
+              [columnMode]="'force'" 
+              [headerHeight]="40" 
+              [footerHeight]="50"
+              rowHeight="auto"
+              [limit]="basicSelectedOption"
+              [scrollbarH]="true"  
+              [externalPaging]="true"
+              [count]="totalElements"
+              [offset]="offsetPagination-1"
+              [externalSorting]="true"
+              (sort)="onSort($event)"
+              [sorts]="[{prop: 'name', dir: 'asc'}]"
+              [messages]="{emptyMessage: 'No hay registros'}"
+              [loadingIndicator]="loadingIndicator"
+            >
+              <ngx-datatable-column name="#" prop="id" [width]="40" [minWidth]="40" [maxWidth]="40"  [sortable]="false">
+                <ng-template let-rowIndex="rowIndex"  ngx-datatable-cell-template>
+                  <div>
+                    {{
+                      (rowIndex + 1) + (this.usuariosFilter.offset)
+                    }}
+                  </div>
+                </ng-template>
+              </ngx-datatable-column>
+              <ngx-datatable-column name="Estado Aprobac." prop="requestStatusId" [width]="140" [minWidth]="140" [maxWidth]="140">
+                <ng-template let-status="value" ngx-datatable-cell-template let-row="row">
+                  <div
+                    class="badge badge-pill cursor-pointer"
+                    [ngClass]="status == 2 ? 'badge-light-success' : status == 1 ? 'badge-light-warning' : 'badge-light-danger'"
+                    (click)="status == 1 ? changeStatusRequest(row.id) : null"
+                  >
+                    {{row.requestStatus}}
+                  </div>
+                </ng-template>
+              </ngx-datatable-column>
+              <ngx-datatable-column name="Fecha de registro" prop="registerDateDetail" [width]="200" [minWidth]="200" [maxWidth]="200" ></ngx-datatable-column>
+              <ngx-datatable-column name="Nombres" prop="name">
+                <ng-template let-name="value" ngx-datatable-cell-template let-row="row">
+                  <a class="link-primary" (click)="openModalRegister(row.id, modalRegister)">{{name}}</a>
+                </ng-template>
+              </ngx-datatable-column>
+              <ngx-datatable-column name="Correo electrónico" prop="email" ></ngx-datatable-column>
+              <ngx-datatable-column name="Estado" prop="isActive" [width]="110" [minWidth]="110" [maxWidth]="110">
+                <ng-template let-status="value" ngx-datatable-cell-template let-row="row">
+                  <div
+                    class="badge badge-pill cursor-pointer"
+                    [ngClass]="status ? 'badge-light-success' : 'badge-light-danger'"
+                    (click)="changeStatusUser(row.id, !status)"
+                  >
+                    {{
+                      status ? 'Activo' : 'Inactivo'
+                    }}
+                  </div>
+                </ng-template>
+              </ngx-datatable-column>
+              <ngx-datatable-column name="Fecha de registro" prop="registerDateDetail" [width]="200" [minWidth]="200" [maxWidth]="200" ></ngx-datatable-column>
+              <ngx-datatable-column name="Creado por" prop="createdBy" [width]="200" [minWidth]="200" [maxWidth]="230"></ngx-datatable-column>
+              <ngx-datatable-footer>
+                <ng-template
+                  let-rowCount="rowCount"
+                  let-pageSize="pageSize"
+                  let-selectedCount="selectedCount"
+                  let-curPage="curPage"
+                  let-offset="offset"
+                  let-isVisible="isVisible"
+                  ngx-datatable-footer-template
+                >
+                  <div class="d-flex align-items-center px-2">
+                    Mostrando {{1 + (this.usuariosFilter.offset) }} - {{ rowCount < (pageSize + this.usuariosFilter.offset) ? rowCount : pageSize + this.usuariosFilter.offset }} de {{rowCount}} registros
+                      <select class="form-control mx-50" [(ngModel)]="basicSelectedOption"  (change)="handlePageChange(null, basicSelectedOption)" >
+                        <option value="10">10</option>
+                        <option value="50">50</option>
+                        <option value="100">100</option>
+                      </select>
+                      registros por página
+                  </div>
+                  <datatable-pager
+                    [pagerLeftArrowIcon]="'datatable-icon-left'"
+                    [pagerRightArrowIcon]="'datatable-icon-right'"
+                    [pagerPreviousIcon]="'datatable-icon-prev'"
+                    [pagerNextIcon]="'datatable-icon-skip'"
+                    [page]="curPage"
+                    [size]="pageSize"
+                    [count]="rowCount"
+                    [hidden]="!((rowCount / pageSize) > 1)"
+                    (change)="handlePageChange($event, basicSelectedOption)">
+                  </datatable-pager>
+                </ng-template>
+              </ngx-datatable-footer>
+            </ngx-datatable>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<!-- Modal -->
+<ng-template #modalRegister let-modal>
+  <div class="modal-header">
+    <h5 class="modal-title" id="modalRegistro"> 
+      {{ usuarioForm.value.id  == 0 ? 'Registrar' : 'Editar'  }}
+    </h5>
+    <button type="button" class="close" (click)="cleanForm()" aria-label="Close">
+      <span aria-hidden="true">&times;</span>
+    </button>
+  </div>
+  <div class="modal-body" tabindex="0" ngbAutofocus>
+    <form class="form form-horizontal" name="usuarioForm" [formGroup]="usuarioForm">
+      <div class="row">
+        <div class="col-12">
+          <div class="form-group row">
+            <div class="col-sm-3 col-form-label">
+              <label>Nombre</label>
+            </div>
+            <div class="col-sm-9">
+              <input type="text" class="form-control"  name="name"  formControlName="name" required
+                minlength="2" maxlength="80" [class.is-invalid]="usuarioForm.controls['name'].invalid && usuarioForm.controls['name'].touched"  
+              />
+              <div *ngIf="usuarioForm.controls['name'].invalid && usuarioForm.controls['name'].touched" class="alert">
+                <div *ngIf="usuarioForm.controls['name'].errors?.['required']">
+                  Debes ingresar el Nombre del Usuario.
+                </div>
+                <div *ngIf="usuarioForm.controls['name'].errors?.['minlength']">
+                  Debes ingresar mínimo 2 caracteres.
+                </div>
+                <div *ngIf="usuarioForm.controls['name'].errors?.['maxlength']">
+                  Debes ingresar máximo 80 caracteres.
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-12">
+          <div class="form-group row">
+            <div class="col-sm-3 col-form-label">
+              <label>Apellidos</label>
+            </div>
+            <div class="col-sm-9">
+              <input type="text" class="form-control"  name="lastname"  formControlName="lastname" required
+                  minlength="2" maxlength="120" [class.is-invalid]="usuarioForm.controls['lastname'].invalid && usuarioForm.controls['lastname'].touched"  
+              />
+              <div *ngIf="usuarioForm.controls['lastname'].invalid && usuarioForm.controls['lastname'].touched" class="alert">
+                <div *ngIf="usuarioForm.controls['lastname'].errors?.['required']">
+                  Debes ingresar los Apellidos del Usuario.
+                </div>
+                <div *ngIf="usuarioForm.controls['lastname'].errors?.['minlength']">
+                  Debes ingresar mínimo 2 caracteres.
+                </div>
+                <div *ngIf="usuarioForm.controls['lastname'].errors?.['maxlength']">
+                  Debes ingresar máximo 120 caracteres.
+                </div>
+              </div>
+              
+            </div>
+          </div>
+        </div>
+        <div class="col-12">
+          <div class="form-group row">
+            <div class="col-sm-3 col-form-label">
+              <label>Correo electrónico</label>
+            </div>
+            <div class="col-sm-9">
+              <input type="text" class="form-control" name="email" formControlName="email" 
+              required minlength="4" maxlength="120" [class.is-invalid]="usuarioForm.controls['email'].invalid && usuarioForm.controls['email'].touched"
+              />
+              <div *ngIf="usuarioForm.controls['email'].invalid && usuarioForm.controls['email'].touched" class="alert">
+                <div *ngIf="usuarioForm.controls['email'].errors?.['required']">
+                  Debes ingresar el Correo Electrónico.
+                </div>
+                <div *ngIf="usuarioForm.controls['email'].errors?.['pattern']">
+                  Debes ingresar un Correo Electrónico válido.
+                </div>
+                <div *ngIf="usuarioForm.controls['email'].errors?.['minlength']">
+                  Debes ingresar mínimo 4 caracteres.
+                </div>
+                <div *ngIf="usuarioForm.controls['email'].errors?.['maxlength']">
+                  Debes ingresar máximo 120 caracteres.
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-12">
+          <div class="form-group row">
+            <div class="col-sm-3 col-form-label">
+              <label>Perfil asignado</label>
+            </div>
+            <div class="col-sm-9">
+              <select class="form-control" #role name="role" formControlName="role" required  
+                  [class.is-invalid]="usuarioForm.controls['role'].invalid && usuarioForm.controls['role'].touched"  
+              > 
+                <option value="" selected>{{lblComboSeleccione}}</option>
+                <option *ngFor="let perfil of perfilesList" [value]="perfil.id" >
+                  {{perfil.name}}
+                </option>
+              </select>
+              <div *ngIf="usuarioForm.controls['role'].invalid && usuarioForm.controls['role'].touched" class="alert">
+                <div *ngIf="usuarioForm.controls['role'].errors?.['required']">
+                  Debes seleccionar un Perfil.
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-12">
+          <div class="form-group row">
+            <div class="col-sm-3 col-form-label">
+              <label>Estado</label>
+            </div>
+            <div class="col-sm-9">
+              <div class="custom-control custom-control-primary custom-switch">
+                <input type="checkbox" checked class="custom-control-input"  id="cbCheckEstado" name="isActive" formControlName="isActive" />
+                <label class="custom-control-label" for="cbCheckEstado"></label>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </form>
+  </div>
+  <div class="modal-footer">
+    <button type="button"  [disabled]="loading" class="btn btn-primary" (click)="saveUser()"  rippleEffect>
+      <span *ngIf="loading" class="spinner-border spinner-border-sm mr-1"></span>
+      {{ usuarioForm.value.id  == 0 ? 'Registrar' : 'Modificar'  }}
+    </button>
+  </div>
+</ng-template>
+<!-- / Modal -->
+  
